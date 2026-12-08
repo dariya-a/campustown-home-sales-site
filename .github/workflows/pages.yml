@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
@@ -37,6 +37,19 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: .
+      # GitHub sometimes takes a few seconds to register the uploaded package, and the
+      # publish step then fails with 'No artifacts named "github-pages" were found'.
+      # Waiting briefly, and retrying once, avoids that. Nothing is built or changed.
+      - name: Wait for the package to register
+        run: sleep 20
       - name: Publish to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Retry publishing if the first attempt failed
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - name: Publish to GitHub Pages (retry)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
