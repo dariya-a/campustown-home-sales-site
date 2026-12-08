@@ -64,6 +64,50 @@
       <p class="answer-text" id="q6-answer"></p>
       <div class="card"><div class="chart-box" id="q6-box"><canvas id="q6-chart" role="img" aria-label="Column chart of property tax as a percent of sale price by campus area"></canvas></div></div>
     </section>
+
+    <section class="section needs-data" id="q7" aria-labelledby="q7-h">
+      <h2 id="q7-h"><span class="q-label">Q7</span>Which city is cheapest for a given number of bedrooms?</h2>
+      <p class="question">Choose a bedroom count (exactly that number). Every city's median sale price and number of sales, valid prices only.</p>
+      <div class="controls" role="group" aria-label="Q7 settings">
+        <label class="field"><span>Bedrooms</span><select id="q7-beds"></select></label>
+      </div>
+      <p class="answer-text" id="q7-answer" aria-live="polite"></p>
+      <div class="card"><div class="chart-box" id="q7-box"><canvas id="q7-chart" role="img" aria-label="Bar chart of median sale price by city for the chosen bedroom count"></canvas></div></div>
+    </section>
+
+    <section class="section needs-data" id="q8" aria-labelledby="q8-h">
+      <h2 id="q8-h"><span class="q-label">Q8</span>Where do homes in a price range sell fastest?</h2>
+      <p class="question">Enter any price range (end values included, capped at the $10,000 to $5,000,000 scope). Every city's median days on market and number of sales used.</p>
+      <div class="controls" role="group" aria-label="Q8 settings">
+        <label class="field"><span>Minimum price ($)</span><input id="q8-min" type="number" inputmode="numeric" min="10000" max="5000000" step="1000"></label>
+        <label class="field"><span>Maximum price ($)</span><input id="q8-max" type="number" inputmode="numeric" min="10000" max="5000000" step="1000"></label>
+      </div>
+      <p class="answer-text" id="q8-answer" aria-live="polite"></p>
+      <div class="card"><div class="chart-box" id="q8-box"><canvas id="q8-chart" role="img" aria-label="Bar chart of median days on market by city for the chosen price range"></canvas></div></div>
+    </section>
+
+    <section class="section needs-data" id="q9" aria-labelledby="q9-h">
+      <h2 id="q9-h"><span class="q-label">Q9</span>When in the year do homes sell?</h2>
+      <p class="question">Sales recorded in each month for a city and year, using all rows with a sale date.</p>
+      <div class="controls" role="group" aria-label="Q9 settings">
+        <label class="field"><span>City</span><select id="q9-city"></select></label>
+        <label class="field"><span>Year</span><select id="q9-year"></select></label>
+      </div>
+      <p class="answer-text" id="q9-answer" aria-live="polite"></p>
+      <div class="card"><div class="chart-box" id="q9-box"><canvas id="q9-chart" role="img" aria-label="Line chart of sales per month"></canvas></div></div>
+    </section>
+
+    <section class="section needs-data" id="q10" aria-labelledby="q10-h">
+      <h2 id="q10-h"><span class="q-label">Q10</span>How close to campus can a budget get you?</h2>
+      <p class="question">Median straight-line distance to campus, and the number of sales, for a campus area, a maximum budget and a minimum number of bedrooms.</p>
+      <div class="controls" role="group" aria-label="Q10 settings">
+        <label class="field grow"><span>Campus area</span><select id="q10-campus"></select></label>
+        <label class="field"><span>Maximum budget ($)</span><input id="q10-budget" type="number" inputmode="numeric" min="10000" max="5000000" step="1000"></label>
+        <label class="field"><span>Minimum bedrooms</span><input id="q10-beds" type="number" inputmode="numeric" min="0" max="40" step="1"></label>
+      </div>
+      <p class="answer-text" id="q10-answer" aria-live="polite"></p>
+      <div class="card"><div class="chart-box" id="q10-box"><canvas id="q10-chart" role="img" aria-label="Histogram of distance to campus"></canvas></div></div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -77,7 +121,10 @@
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   <script src="js/data.js"></script>
   <script src="js/charts.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/ui.js"></script>
   <script src="js/questions.js"></script>
+  <script src="js/interactive.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

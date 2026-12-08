@@ -85,3 +85,18 @@ mark.answer { background: none; color: var(--c-accent); font-weight: 700; }
 
 /* ---------- Footer ---------- */
 .site-footer { padding: 2rem 0 3rem; color: var(--text-secondary); font-size: .875rem; }
+
+/* ---------- Controls ---------- */
+.controls { display: flex; flex-wrap: wrap; gap: .75rem 1rem; margin: 0 0 1.25rem; align-items: flex-end; }
+.field { display: flex; flex-direction: column; gap: .3rem; font-size: .8rem; font-weight: 600; color: var(--text-secondary); min-width: 9rem; }
+.field.grow { flex: 1 1 16rem; }
+select, input[type="number"], input[type="text"] {
+  font: inherit; font-size: .95rem; font-weight: 500; color: var(--text-primary);
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+  padding: .5rem .7rem; min-height: 2.5rem; width: 100%;
+}
+.answer-text .note { display: block; margin-top: .4rem; color: var(--text-secondary); font-size: .9rem; }
+
+/* ---------- Empty state ---------- */
+.empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 1rem; color: var(--text-secondary); font-weight: 500; }
+.empty[hidden] { display: none; }
