@@ -68,6 +68,8 @@
       return '<div class="kpi"><div class="kpi-label">' + k[0] + '</div><div class="kpi-value">' + k[1] + '</div><div class="kpi-sub">' + k[2] + '</div></div>';
     }).join('');
     document.getElementById('filter-summary').textContent = describeFilters();
+    var active = FILTER_KEYS.filter(function (k) { return S.get(k) !== S.defaults[k]; }).length;
+    document.getElementById('filter-count').textContent = active ? String(active) : '';
   }
   function describeFilters() {
     var f = filters(), parts = [];
