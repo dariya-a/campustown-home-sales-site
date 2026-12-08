@@ -46,7 +46,7 @@
       '<thead><tr><th scope="col">Campus area</th><th scope="col" class="num">Missing a date</th><th scope="col" class="num">Blanks left out (our rule)</th><th scope="col" class="num">Blanks as 0</th><th scope="col" class="num">Rank change</th></tr></thead><tbody>' +
       rows.map(function (r) {
         var d = r.rankRight - r.rankWrong;
-        return '<tr><td data-label="Campus area">' + fmt.campus(r.campus) + '</td><td data-label="Missing a date" class="num">' + fmt.pct(r.missing) +
+        return '<tr><td data-label="Campus area" class="txt-city">' + fmt.campus(r.campus) + '</td><td data-label="Missing a date" class="num">' + fmt.pct(r.missing) +
           '</td><td data-label="Blanks left out" class="num">' + fmt.one(r.right) + ' (#' + r.rankRight + ')</td><td data-label="Blanks as 0" class="num">' + fmt.one(r.wrong) +
           ' (#' + r.rankWrong + ')</td><td data-label="Rank change" class="num">' + (d === 0 ? '—' : (d > 0 ? '↑' : '↓') + ' ' + Math.abs(d)) + '</td></tr>';
       }).join('') + '</tbody>';
