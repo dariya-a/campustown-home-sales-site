@@ -38,12 +38,12 @@
           label: 'Median sale price', data: rows.map(function (r) { return r.med; }),
           backgroundColor: rows.map(function (r) { return lowN.indexOf(r.city) >= 0 ? t.accent : t.quiet; }), borderRadius: 4, maxBarThickness: 22 }] },
         options: {
-          indexAxis: 'y', layout: { padding: { right: 110 } },
+          indexAxis: 'y', layout: { padding: { right: t.narrow ? 76 : 110 } },
           plugins: {
             title: HSCharts.chartTitle('Median sale price by city, ' + beds + '-bedroom homes', t), legend: { display: false },
             tooltip: { callbacks: { label: function (c) { return 'Median: ' + fmt.money(c.raw); }, afterLabel: function (c) { return fmt.int(rows[c.dataIndex].n) + ' sales'; } } },
             datalabels: { display: true, anchor: 'end', align: 'end', offset: 4, clamp: true, color: t.ink, font: { size: 11, weight: '600' },
-              formatter: function (v, c) { return fmt.moneyShort(v) + '  ·  ' + fmt.int(rows[c.dataIndex].n) + ' sales'; } }
+              formatter: function (v, c) { return fmt.moneyShort(v) + (t.narrow ? ' (' : '  ·  ') + fmt.int(rows[c.dataIndex].n) + (t.narrow ? ')' : ' sales'); } }
           },
           scales: {
             x: { beginAtZero: true, title: HSCharts.axisTitle('Median sale price (USD)', t), ticks: { callback: function (v) { return fmt.moneyShort(v); } } },
@@ -88,12 +88,12 @@
           label: 'Median days on market', data: rows.map(function (r) { return r.med; }),
           backgroundColor: rows.map(function (r) { return fastN.indexOf(r.city) >= 0 ? t.accent : t.quiet; }), borderRadius: 4, maxBarThickness: 22 }] },
         options: {
-          indexAxis: 'y', layout: { padding: { right: 110 } },
+          indexAxis: 'y', layout: { padding: { right: t.narrow ? 76 : 110 } },
           plugins: {
             title: HSCharts.chartTitle('Median days on market by city, ' + range, t), legend: { display: false },
             tooltip: { callbacks: { label: function (c) { return 'Median: ' + fmt.days(c.raw); }, afterLabel: function (c) { return fmt.int(rows[c.dataIndex].n) + ' sales used'; } } },
             datalabels: { display: true, anchor: 'end', align: 'end', offset: 4, clamp: true, color: t.ink, font: { size: 11, weight: '600' },
-              formatter: function (v, c) { return fmt.one(v) + ' d  ·  ' + fmt.int(rows[c.dataIndex].n) + ' sales'; } }
+              formatter: function (v, c) { return fmt.one(v) + ' d' + (t.narrow ? ' (' : '  ·  ') + fmt.int(rows[c.dataIndex].n) + (t.narrow ? ')' : ' sales'); } }
           },
           scales: {
             x: { beginAtZero: true, title: HSCharts.axisTitle('Median days on market', t) },

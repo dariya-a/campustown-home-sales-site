@@ -5,7 +5,15 @@
   Chart.defaults.plugins.datalabels = Object.assign(Chart.defaults.plugins.datalabels || {}, { display: false });
 
   HSState.readUrl();
-  HS.load('data/college_town_home_sales.csv').then(function (all) {
+  /* Wait for the web fonts (at most 3 seconds) so charts are drawn in Inter, not a fallback font. */
+  var fontsReady = new Promise(function (resolve) {
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(resolve);
+    else resolve();
+    setTimeout(resolve, 3000);
+  });
+
+  Promise.all([HS.load('data/college_town_home_sales.csv'), fontsReady]).then(function (res) {
+    var all = res[0];
     var valid = all.filter(function (r) { return r.valid; });
     document.body.classList.remove('is-loading');
     document.getElementById('loading').hidden = true;

@@ -208,7 +208,7 @@
           plugins: { title: HSCharts.chartTitle('Median sale price, side by side', t), legend: { position: 'bottom' },
             tooltip: { callbacks: { label: function (x) { return x.dataset.label + ': ' + fmt.money(x.raw) + ' (' + fmt.int(x.datasetIndex ? sb.n : sa.n) + ' sales)'; } } },
             datalabels: { display: true, anchor: 'end', align: 'end', offset: 4, color: t.ink, font: { weight: '600', size: 11 }, formatter: function (v) { return fmt.moneyShort(v); } } },
-          scales: { x: { beginAtZero: true, title: HSCharts.axisTitle('Median sale price (USD)', t), ticks: { callback: function (v) { return fmt.moneyShort(v); } } },
+          scales: { x: { beginAtZero: true, title: HSCharts.axisTitle('Median sale price (USD)', t), ticks: { maxTicksLimit: 5, callback: function (v) { return fmt.moneyShort(v); } } },
                     y: { grid: { display: false }, ticks: { display: false } } }
         }
       };
