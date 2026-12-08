@@ -27,7 +27,7 @@
     <div class="wrap topbar-inner">
       <a class="brand" href="#top">Campus Home Sales</a>
       <nav class="topnav" aria-label="Sections">
-        <a href="#explore">Explore</a><a href="#q1">Questions</a><a href="#insights">Insights</a><a href="#methods">Data &amp; methods</a>
+        <a href="#explore">Explore</a><a href="#questions">Questions</a><a href="#insights">Insights</a><a href="#methods">Data and methods</a>
       </nav>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false">
         <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -46,7 +46,7 @@
   </header>
 
   <main class="wrap" id="main">
-    <div class="loading" id="loading" role="status"><span class="spinner" aria-hidden="true"></span><span>Loading 35,442 home sales…</span></div>
+    <div class="loading" id="loading" role="status"><span class="spinner" aria-hidden="true"></span><span>Loading 35,442 home sales and computing the answers…</span></div>
 
     <section class="section needs-data" id="explore" aria-labelledby="explore-h">
       <h2 id="explore-h">Explore the market</h2>
@@ -122,6 +122,17 @@
         <div class="table-wrap"><table class="data-table" id="results-table"></table></div>
       </div>
     </section>
+
+    <div class="part-intro needs-data" id="questions">
+      <p class="eyebrow">The report</p>
+      <h2 class="part-title">Ten questions, answered from the data</h2>
+      <p class="question">Q1 to Q6 use the full dataset under the rules in <a href="#methods">Data and methods</a>. Q7 to Q10 have their own settings and recompute when you change them.</p>
+      <nav class="q-index" aria-label="Jump to a question">
+        <a href="#q1">Q1<span>Highest median price</span></a><a href="#q2">Q2<span>Mean vs median</span></a><a href="#q3">Q3<span>Rank changes</span></a><a href="#q4">Q4<span>2024 to 2025</span></a><a href="#q5">Q5<span>Days on market</span></a>
+        <a href="#q6">Q6<span>Tax burden</span></a><a href="#q7">Q7<span>By bedrooms</span></a><a href="#q8">Q8<span>By price range</span></a><a href="#q9">Q9<span>Sales by month</span></a><a href="#q10">Q10<span>Distance to campus</span></a>
+      </nav>
+      <p class="color-key"><span class="swatch accent"></span>The answer <span class="swatch second"></span>The other end, where a question asks for both <span class="swatch quiet"></span>Everything else</p>
+    </div>
 
     <section class="section needs-data" id="q1" aria-labelledby="q1-h">
       <h2 id="q1-h"><span class="q-label">Q1</span>Which city has the highest median sale price?</h2>
@@ -271,8 +282,16 @@
   </main>
 
   <footer class="site-footer">
-    <div class="wrap">
-      <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+    <div class="wrap footer-inner">
+      <div>
+        <p class="brand">Campus Home Sales</p>
+        <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+        <p>Built with plain HTML, CSS and JavaScript, Chart.js, Leaflet and PapaParse, working with Claude as a coding agent. Every number is computed in your browser from the dataset.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="#explore">Explore</a><a href="#questions">Questions</a><a href="#insights">Insights</a><a href="#methods">Data and methods</a>
+        <a href="https://github.com/dariya-a/campustown-home-sales-site">Source on GitHub</a><a href="#top">Back to top ↑</a>
+      </nav>
     </div>
   </footer>
 
