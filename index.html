@@ -209,6 +209,37 @@
       <div class="card"><div class="chart-box" id="q10-box"><canvas id="q10-chart" role="img" aria-label="Histogram of distance to campus"></canvas></div></div>
     </section>
 
+    <section class="section needs-data" id="insights" aria-labelledby="insights-h">
+      <h2 id="insights-h">Insights</h2>
+
+      <article class="insight">
+        <h3><span class="q-label">P1</span>Data quality: a blank date is not zero days on market</h3>
+        <div class="insight-body">
+          <div class="prose">
+            <p>Days on market needs both a list date and a contract date, and many sales have only one or neither. Among the valid-price sales, <strong id="p1-blank"></strong> (<span id="p1-blank-pct"></span>) are missing at least one of the two dates. The data description warns that these blanks are not random: sales with no listing on record are often new homes sold by the builder or off-market deals.</p>
+            <p><strong>How I handled it.</strong> Every days-on-market number on this site (Q5, Q8, the key numbers and the table) uses only sales that have both dates. A blank is left out, never counted as zero.</p>
+            <p><strong>What would change otherwise.</strong> If the blanks were filled in as 0, the overall median would fall from <span id="p1-overall-right"></span> days to <span id="p1-overall-wrong"></span> days, and the ranking in Q5 would be scrambled. The biggest swing is <strong id="p1-big"></strong>: <span id="p1-big-missing"></span> of its sales are missing a date, so its median would drop from <span id="p1-big-right"></span> days to <span id="p1-big-wrong"></span> days, moving it from <span id="p1-big-rank-right"></span> slowest to <span id="p1-big-rank-wrong"></span> out of 11. <span id="p1-fast-wrong"></span> would look like the fastest market in the dataset, the opposite of what the listed homes show.</p>
+            <p>The missing share also varies a lot, from <span id="p1-least-pct"></span> in <span id="p1-least"></span> to <span id="p1-most-pct"></span> in <span id="p1-most"></span>. So even with the correct rule, a campus area's days on market describes the homes that were listed, not every home that sold. That caveat matters most where the missing share is highest.</p>
+          </div>
+          <div>
+            <div class="card"><div class="chart-box" id="p1-box"><canvas id="p1-chart" role="img" aria-label="Grouped bar chart comparing median days on market with blanks left out and blanks treated as zero"></canvas></div></div>
+          </div>
+        </div>
+        <div class="card p1-table-card"><div class="table-wrap"><table class="data-table" id="p1-table"></table></div>
+          <p class="caption">Rank 1 is the slowest campus area (highest median). Equal medians share a rank.</p></div>
+      </article>
+
+      <article class="insight">
+        <h3><span class="q-label">P2</span>Working with a coding agent instead of a notebook</h3>
+        <div class="prose wide">
+          <p>I built this site by directing Claude (Claude Opus 5.5) from the Claude app. The agent read the assignment on Canvas, cloned my repository, and built the site in rounds, with each round as its own commit and merge into main. My job was to set the rules, review each round and check the numbers.</p>
+          <p><strong>What went faster.</strong> In a notebook, Q1 to Q6 are a few lines of pandas each. The slow part is everything around the answers: filters, the map, a slider synced with number inputs, shareable links and dark mode. By hand in JavaScript that would have taken me days; the agent built it in a few rounds, and Q7 to Q10 recompute live for any visitor, which a notebook cannot offer.</p>
+          <p><strong>What I had to catch.</strong> Before any site code, the agent computed an answer key in pandas, and every number on the page was checked against it. That check found real problems. The Part 1 chart only dropped sales under $10,000 and had no $5,000,000 cap, so its medians were slightly off the Part 2 rules (Chapel Hill showed $735,000 instead of $734,000), and it was replaced. A test run in a headless browser showed the charts failing to load because of a wrong library file path, and a screenshot showed the "Loading" message never disappearing. Ties also needed care: Q5 has a four-way tie for fastest, and a quick "pick the minimum" would have reported only one campus area.</p>
+          <p><strong>Which I prefer.</strong> For building something people use, I prefer the agent. For checking, I still trust a notebook more, because I can see every step. The combination worked best: the agent built, and an independent pandas calculation verified.</p>
+        </div>
+      </article>
+    </section>
+
     <section class="section needs-data" id="methods" aria-labelledby="methods-h">
       <h2 id="methods-h">Data and methods</h2>
       <div class="methods">
@@ -256,6 +287,7 @@
   <script src="js/interactive.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/explore.js"></script>
+  <script src="js/insights.js"></script>
   <script src="js/theme.js"></script>
   <script src="js/app.js"></script>
 </body>
