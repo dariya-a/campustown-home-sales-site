@@ -154,7 +154,7 @@
       return {
         type: 'line',
         data: {
-          labels: ['All rows', 'Valid prices only'],
+          labels: t.narrow ? ['All rows', 'Valid only'] : ['All rows', 'Valid prices only'],
           datasets: cities.map(function (c) {
             var moved = changed.indexOf(c) >= 0;
             return {
@@ -165,7 +165,7 @@
           })
         },
         options: {
-          layout: { padding: { left: 8, right: 150 } },
+          layout: { padding: { left: 4, right: t.narrow ? 118 : 150 } },
           interaction: { mode: 'nearest', intersect: true },
           plugins: {
             title: HSCharts.chartTitle('City rank by mean sale price, before and after the price rule', t),
@@ -246,7 +246,7 @@
             }
           },
           scales: {
-            x: { title: HSCharts.axisTitle('Change in median sale price (%)', t), ticks: { callback: function (v) { return v + '%'; } },
+            x: { grace: '25%', title: HSCharts.axisTitle('Change in median sale price (%)', t), ticks: { callback: function (v) { return v + '%'; } },
                  grid: { color: function (c) { return c.tick && c.tick.value === 0 ? t.muted : t.grid; } } },
             y: { title: HSCharts.axisTitle('Campus area', t), grid: { display: false }, ticks: { color: t.ink } }
           }
@@ -325,6 +325,7 @@
       fmt.int(valid.length - ok.length) + ' valid-price rows are left out by the tax rule.');
 
     HSCharts.render('q6-chart', function (t) {
+      document.getElementById('q6-box').style.height = t.narrow ? HSCharts.hHeight(rows.length) : '360px';
       return {
         type: 'bar',
         data: {
@@ -336,7 +337,8 @@
           }]
         },
         options: {
-          layout: { padding: { top: 28 } },
+          indexAxis: t.narrow ? 'y' : 'x',
+          layout: { padding: t.narrow ? { right: 52 } : { top: 28 } },
           plugins: {
             title: HSCharts.chartTitle('Total annual property tax as % of total sale price', t),
             legend: { display: false },
@@ -347,10 +349,11 @@
             } },
             datalabels: barLabels(t, function (v) { return p2(v); })
           },
-          scales: {
-            y: { beginAtZero: true, title: HSCharts.axisTitle('Tax as % of sale price', t), ticks: { callback: function (v) { return v.toFixed(1) + '%'; } } },
-            x: { title: HSCharts.axisTitle('Campus area', t), grid: { display: false }, ticks: { color: t.ink, autoSkip: false, maxRotation: 45, minRotation: 0 } }
-          }
+          scales: (function () {
+            var value = { beginAtZero: true, title: HSCharts.axisTitle('Tax as % of sale price', t), ticks: { callback: function (v) { return v.toFixed(1) + '%'; } } };
+            var cat = { title: HSCharts.axisTitle('Campus area', t), grid: { display: false }, ticks: { color: t.ink, autoSkip: false, maxRotation: 45, minRotation: 0 } };
+            return t.narrow ? { x: value, y: cat } : { y: value, x: cat };
+          })()
         }
       };
     });

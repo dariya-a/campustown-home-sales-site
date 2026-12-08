@@ -20,8 +20,38 @@
       quiet: css('--c-quiet'),
       negative: css('--c-negative'),
       second: css('--c-second'),
-      font: css('--font-body') || 'sans-serif'
+      font: css('--font-body') || 'sans-serif',
+      narrow: isNarrow()
     };
+  }
+
+  function isNarrow() { return window.innerWidth < 600; }
+
+  /* Wrap a long title into lines of at most `max` characters. */
+  function wrap(text, max) {
+    if (Array.isArray(text) || text.length <= max) return text;
+    var lines = [], line = '';
+    text.split(' ').forEach(function (w) {
+      if ((line + ' ' + w).trim().length > max && line) { lines.push(line); line = w; } else line = (line + ' ' + w).trim();
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  /* Phone adjustments applied to every chart: wrapped titles, no category-axis
+     titles (the labels already say what they are), smaller label fonts. */
+  function adapt(cfg, t) {
+    var o = cfg.options = cfg.options || {}, pl = o.plugins = o.plugins || {};
+    if (pl.title && pl.title.text) pl.title.text = wrap(pl.title.text, t.narrow ? 38 : 80);
+    if (!t.narrow) return cfg;
+    if (pl.title) pl.title.font = Object.assign({}, pl.title.font, { size: 13 });
+    Object.keys(o.scales || {}).forEach(function (k) {
+      var sc = o.scales[k];
+      if (sc.grid && sc.grid.display === false && sc.title && sc.type !== 'linear') sc.title.display = false;
+      sc.ticks = Object.assign({ font: { size: 11 } }, sc.ticks);
+    });
+    if (pl.datalabels && pl.datalabels.font && typeof pl.datalabels.font === 'object') pl.datalabels.font.size = 10;
+    return cfg;
   }
 
   function applyDefaults(t) {
@@ -62,7 +92,7 @@
     if (existing) existing.destroy();
     var t = theme();
     applyDefaults(t);
-    new Chart(canvas, build(t));
+    new Chart(canvas, adapt(build(t), t));
   }
 
   /* Register (or replace) a chart and draw it now. */
@@ -71,6 +101,12 @@
     draw(id);
   }
   function redrawAll() { registry.forEach(function (_, id) { draw(id); }); }
+
+  /* Redraw when the screen crosses the phone breakpoint, so layouts switch. */
+  var wasNarrow = isNarrow();
+  window.addEventListener('resize', function () {
+    if (isNarrow() !== wasNarrow) { wasNarrow = isNarrow(); redrawAll(); }
+  });
 
   /* Height for a horizontal bar chart with n bars. */
   function hHeight(n) { return Math.max(180, 70 + n * 28) + 'px'; }
