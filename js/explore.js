@@ -270,7 +270,12 @@
     if (ms && !ms.options.length) HSUI.fillSelect(ms, COLS.map(function (c) { return [c.key, c.label]; }), col.key);
     if (ms) ms.value = col.key;
     var md = document.getElementById('m-dir');
-    if (md) { md.setAttribute('aria-label', dir === 1 ? 'Sorted ascending. Switch to descending' : 'Sorted descending. Switch to ascending'); md.innerHTML = (dir === 1 ? ICON.asc + '<span>Low to high</span>' : ICON.desc + '<span>High to low</span>'); }
+    if (md) {
+      var words = col.type === 'text' ? ['A to Z', 'Z to A'] : ['Low to high', 'High to low'];
+      var now = dir === 1 ? words[0] : words[1], other = dir === 1 ? words[1] : words[0];
+      md.setAttribute('aria-label', 'Sorted ' + now + '. Switch to ' + other);
+      md.innerHTML = (dir === 1 ? ICON.asc : ICON.desc) + '<span>' + now + '</span>';
+    }
     document.getElementById('results-table').innerHTML = '<caption class="sr-only">Results by city for the current filters. Click a column header to sort.</caption><thead>' + thead + '</thead><tbody>' + tbody + '</tbody>';
   }
 
