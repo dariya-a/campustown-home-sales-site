@@ -11,6 +11,7 @@
     document.getElementById('loading').hidden = true;
     HSQuestions.renderFixed(all, valid);
     HSInteractive.init(all, valid);
+    HSExplore.init(all, valid);
   }).catch(function (err) {
     document.getElementById('loading').innerHTML = 'The data could not be loaded. Please refresh the page.';
     console.error(err);

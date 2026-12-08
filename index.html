@@ -9,10 +9,35 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
+  <script>
+    /* Set the theme before the page paints: saved choice, else the system setting. */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('hs-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
 </head>
 <body class="is-loading">
-  <header class="site-header">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">Campus Home Sales</a>
+      <nav class="topnav" aria-label="Sections">
+        <a href="#explore">Explore</a><a href="#q1">Questions</a><a href="#insights">Insights</a><a href="#methods">Data &amp; methods</a>
+      </nav>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M1.5 12H4M20 12h2.5M4.2 19.8L6 18M18 6l1.8-1.8"/></svg>
+        <span class="theme-label">Dark</span>
+      </button>
+    </div>
+  </div>
+
+  <header class="site-header" id="top">
     <div class="wrap">
       <p class="eyebrow">College-town home sales report</p>
       <h1>What homes cost near 11 university campuses</h1>
@@ -20,8 +45,83 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main">
     <div class="loading" id="loading" role="status"><span class="spinner" aria-hidden="true"></span><span>Loading 35,442 home sales…</span></div>
+
+    <section class="section needs-data" id="explore" aria-labelledby="explore-h">
+      <h2 id="explore-h">Explore the market</h2>
+      <p class="question">Filter the valid-price sales ($10,000 to $5,000,000) by place, year, size, price and features. The key numbers, map, chart, comparison and table all update. The filters do not change Q1 to Q10 below; Q7 to Q10 have their own settings.</p>
+
+      <form class="filters card" id="filters" aria-label="Filters" onsubmit="return false">
+        <div class="filter-grid">
+          <label class="field"><span>Campus area</span><select id="f-campus"></select></label>
+          <label class="field"><span>City</span><select id="f-city"></select></label>
+          <label class="field"><span>Year of sale</span><select id="f-year"></select></label>
+          <label class="field"><span>Bedrooms</span><select id="f-beds"></select></label>
+          <label class="field"><span>Min price ($)</span><input id="pmin" type="number" inputmode="numeric" min="10000" max="5000000" step="1000" placeholder="10,000"></label>
+          <label class="field"><span>Max price ($)</span><input id="pmax" type="number" inputmode="numeric" min="10000" max="5000000" step="1000" placeholder="5,000,000"></label>
+          <label class="field"><span>Garage</span><select id="f-garage"></select></label>
+          <label class="field"><span>Basement</span><select id="f-basement"></select></label>
+          <label class="field"><span>Fireplace</span><select id="f-fireplace"></select></label>
+        </div>
+        <fieldset class="range-filter">
+          <legend>Living area (sq ft)</legend>
+          <div class="range-row">
+            <label class="field small"><span>Min</span><input id="amin" type="number" inputmode="numeric" min="0" step="50" placeholder="No min"></label>
+            <div class="dual-range">
+              <div class="dual-track"><div class="dual-fill" id="area-fill"></div></div>
+              <input type="range" id="area-lo" aria-label="Minimum living area">
+              <input type="range" id="area-hi" aria-label="Maximum living area">
+              <div class="range-scale" aria-hidden="true"><span>0</span><span>3,000</span><span>6,000+</span></div>
+            </div>
+            <label class="field small"><span>Max</span><input id="amax" type="number" inputmode="numeric" min="0" step="50" placeholder="No max"></label>
+          </div>
+          <p class="hint">Drag the handles or type exact values. Homes with no living area on record are left out while this filter is set.</p>
+        </fieldset>
+        <div class="filter-actions">
+          <p class="filter-summary" id="filter-summary" aria-live="polite"></p>
+          <button type="button" class="btn" id="reset-filters">Reset filters</button>
+          <button type="button" class="btn btn-primary" id="copy-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>Copy link to this view</span></button>
+        </div>
+      </form>
+
+      <div class="kpis" id="kpis" aria-live="polite"></div>
+
+      <div class="explore-grid">
+        <div class="card">
+          <h3 class="card-title">Where the sales are</h3>
+          <p class="caption">Each circle is a city, placed at the median location of its sales and sized by the number of sales that match the other filters. Click a circle to filter to that city; click it again to clear.</p>
+          <div id="map" class="map" role="region" aria-label="Map of the 18 cities"></div>
+        </div>
+        <div class="card">
+          <div class="chart-box" id="explore-hist-box"><canvas id="explore-hist" role="img" aria-label="Histogram of sale prices for the current filters"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card compare" id="compare">
+        <div class="compare-head">
+          <h3 class="card-title">Side-by-side comparison</h3>
+          <div class="segmented" role="group" aria-label="Compare by">
+            <button type="button" data-cmode="city" aria-pressed="true">Cities</button>
+            <button type="button" data-cmode="campus" aria-pressed="false">Campus areas</button>
+          </div>
+        </div>
+        <div class="controls">
+          <label class="field grow"><span>First</span><select id="cmp-a"></select></label>
+          <label class="field grow"><span>Second</span><select id="cmp-b"></select></label>
+        </div>
+        <div class="compare-body">
+          <div id="compare-out"></div>
+          <div class="chart-box small" id="cmp-box"><canvas id="cmp-chart" role="img" aria-label="Bar chart comparing median sale price"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Results by city</h3>
+        <p class="caption">For the current filters. Click a column header to sort; click again to reverse.</p>
+        <div class="table-wrap"><table class="data-table" id="results-table"></table></div>
+      </div>
+    </section>
 
     <section class="section needs-data" id="q1" aria-labelledby="q1-h">
       <h2 id="q1-h"><span class="q-label">Q1</span>Which city has the highest median sale price?</h2>
@@ -108,6 +208,35 @@
       <p class="answer-text" id="q10-answer" aria-live="polite"></p>
       <div class="card"><div class="chart-box" id="q10-box"><canvas id="q10-chart" role="img" aria-label="Histogram of distance to campus"></canvas></div></div>
     </section>
+
+    <section class="section needs-data" id="methods" aria-labelledby="methods-h">
+      <h2 id="methods-h">Data and methods</h2>
+      <div class="methods">
+        <div>
+          <h3>The dataset</h3>
+          <p>35,442 completed home sales around 11 university campuses, in 18 cities across 11 states, collected in March 2026. One row per sale; <code>listing_id</code> is the key. Rows are never removed because two sales share a street address: those are usually different condo units.</p>
+          <h3>Price rule</h3>
+          <p>A valid price is a sale price from $10,000 to $5,000,000, inclusive. This removes clear errors such as a $0 sale, along with 31 very high sales, some of which are real luxury homes. It leaves 35,371 sales. Every number on this site uses valid prices, except Q2 and Q3, which also use all rows as the questions ask, and Q9, which counts all rows with a sale date. Amounts that visitors type in are capped at $5,000,000.</p>
+          <h3>Days on market</h3>
+          <p>Contract date minus list date, in days, using only rows that have both dates. A blank date is never treated as zero: about one sale in five has no list date or no contract date, and those sales are left out of days-on-market figures.</p>
+        </div>
+        <div>
+          <h3>Other definitions</h3>
+          <ul>
+            <li><strong>City</strong> is city and state together, for example "Champaign, IL" (18 values). <strong>Campus area</strong> is the <code>university</code> column (11 values); shorter names are used on charts.</li>
+            <li><strong>Year and month</strong> come from the sale date. 2026 covers only January to March.</li>
+            <li><strong>Medians</strong> are used unless a question asks for a mean. With an even count, the median is the average of the two middle values.</li>
+            <li><strong>Q6 tax burden</strong> uses valid prices with an annual tax above $0 and below 10% of the sale price, which removes obvious errors such as a $1,000,000,000 tax bill.</li>
+            <li><strong>Missing values</strong>: blank garage, basement and fireplace values are treated as Unknown, not No. Rows with no living area are left out only when the living-area filter is set; a living area of 0 is not used in living-area medians.</li>
+            <li><strong>Ties</strong> are reported together.</li>
+          </ul>
+          <h3>Charts</h3>
+          <p>Q1 to Q10 use four chart types: bar charts (horizontal bars in Q1, Q4, Q5, Q7 and Q8, grouped bars in Q2, columns in Q6), a slope chart (Q3), a line chart (Q9) and a histogram (Q10).</p>
+          <h3>Source</h3>
+          <p class="cite">College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -125,6 +254,9 @@
   <script src="js/ui.js"></script>
   <script src="js/questions.js"></script>
   <script src="js/interactive.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/explore.js"></script>
+  <script src="js/theme.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
