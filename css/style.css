@@ -390,3 +390,18 @@ html { scroll-padding-top: 4.5rem; }
   .section > h2 { font-size: 1.3rem; }
   .q-index a { padding: .55rem .7rem; }
 }
+
+/* ======================================================================
+   Design round 6: make a place filter obvious and easy to clear
+   ====================================================================== */
+.place-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .75rem; margin: 0 0 .9rem;
+  padding: .6rem .75rem; border-radius: 8px; font-size: .9rem; color: var(--text-primary);
+  background: color-mix(in srgb, var(--c-accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--c-accent) 35%, transparent); }
+.place-note[hidden] { display: none; }
+.btn-small { padding: .35rem .75rem; font-size: .85rem; min-height: 0; }
+
+@media (max-width: 40rem) {
+  /* Highlight the selected city as one card, not as separate pink blocks. */
+  .data-table tr.is-selected td { background: none; }
+  .data-table tbody tr.is-selected { background: color-mix(in srgb, var(--c-accent) 8%, transparent); border-radius: 8px; padding-left: .6rem; padding-right: .6rem; }
+}

@@ -82,6 +82,17 @@
     return parts.length ? 'Showing: ' + parts.join(' · ') : 'Showing all valid-price sales. Use the filters to narrow the view.';
   }
 
+  /* ---------- "you are filtered to one place" notice, with a one-tap way out ---------- */
+  function renderPlaceNotes() {
+    var city = S.get('city'), campus = S.get('campus');
+    var html = '';
+    if (city || campus) {
+      var what = city ? '<strong>' + city + '</strong>' : 'the <strong>' + fmt.campus(campus) + '</strong> campus area';
+      html = '<span>Showing only ' + what + '.</span><button type="button" class="btn btn-small" data-clear-place>Show all cities</button>';
+    }
+    document.querySelectorAll('[data-place-note]').forEach(function (el) { el.innerHTML = html; el.hidden = !html; });
+  }
+
   /* ---------- map ---------- */
   function setupMap() {
     map = L.map('map', { scrollWheelZoom: false, zoomSnap: 0.25, attributionControl: true });
@@ -334,6 +345,9 @@
     document.querySelectorAll('[data-cmode]').forEach(function (btn) { btn.addEventListener('click', function () { S.set({ cmode: btn.dataset.cmode, ca: '', cb: '' }); }); });
     document.getElementById('cmp-a').addEventListener('change', function (e) { S.set({ ca: e.target.value }); });
     document.getElementById('cmp-b').addEventListener('change', function (e) { S.set({ cb: e.target.value }); });
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-clear-place]')) S.set({ city: '', campus: '' });
+    });
     document.getElementById('m-sort').addEventListener('change', function (e) {
       var col = COLS.filter(function (c) { return c.key === e.target.value; })[0];
       S.set({ sort: col.key, dir: col.type === 'text' ? 'asc' : 'desc' });
@@ -353,7 +367,7 @@
     var rows = VALID.filter(function (r) { return match(r, f, false); });
     var all = !changed;
     var filt = all || changed.some(function (k) { return FILTER_KEYS.indexOf(k) >= 0; });
-    if (filt) { renderKpis(rows); renderMap(f); renderHistogram(rows); }
+    if (filt) { renderKpis(rows); renderMap(f); renderHistogram(rows); renderPlaceNotes(); }
     if (filt || changed.some(function (k) { return ['cmode', 'ca', 'cb'].indexOf(k) >= 0; })) renderCompare(f);
     if (filt || changed.some(function (k) { return k === 'sort' || k === 'dir'; })) renderTable(rows);
   }
