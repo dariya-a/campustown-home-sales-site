@@ -151,7 +151,10 @@ select, input[type="number"], input[type="text"] {
 .card-title { font-family: var(--font-body); font-size: 1rem; margin: 0 0 .25rem; }
 .caption { font-size: .85rem; color: var(--text-secondary); margin: 0 0 .9rem; }
 .map { height: 340px; border-radius: 8px; z-index: 0; }
-.explore-grid .chart-box { height: 100%; min-height: 340px; }
+/* Fixed chart height: a percentage height let Chart.js keep growing the chart. The map card stretches to match. */
+.explore-grid .chart-box { height: 440px; min-height: 0; }
+.explore-grid > .card { display: flex; flex-direction: column; }
+.explore-grid .map { flex: 1 1 auto; height: auto; min-height: 300px; }
 .map-tip { font-family: var(--font-body); font-size: .8rem; }
 
 /* ---------- Comparison ---------- */
