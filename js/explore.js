@@ -100,12 +100,12 @@
     map.fitBounds(bounds, { padding: [24, 24] });
     new ResizeObserver(function () { map.invalidateSize(); }).observe(document.getElementById('map'));
   }
+  /* OpenStreetMap tiles need no API key. In dark mode the tiles are inverted with a CSS filter. */
   function setTiles() {
-    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    if (tiles) map.removeLayer(tiles);
-    tiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/' + (dark ? 'dark_all' : 'light_all') + '/{z}/{x}/{y}{r}.png', {
-      maxZoom: 12, subdomains: 'abcd',
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+    if (tiles) return;
+    tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 12,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
   }
   function renderMap(f) {
@@ -224,7 +224,7 @@
     { key: 'sales', label: 'Sales', type: 'num', f: fmt.int },
     { key: 'medPrice', label: 'Median price', type: 'num', f: fmt.money },
     { key: 'meanPrice', label: 'Mean price', type: 'num', f: fmt.money },
-    { key: 'medDom', label: 'Median days on market', type: 'num', f: fmt.one },
+    { key: 'medDom', label: 'Median days on market', short: 'Days on market', type: 'num', f: fmt.one },
     { key: 'medArea', label: 'Median sq ft', type: 'num', f: fmt.int },
     { key: 'medMiles', label: 'Median miles', type: 'num', f: fmt.one }
   ];
@@ -252,9 +252,14 @@
     }).join('') + '</tr>';
     var tbody = data.length ? data.map(function (r) {
       return '<tr' + (S.get('city') === r.city ? ' class="is-selected"' : '') + '>' + COLS.map(function (c) {
-        return '<td data-label="' + c.label + '" class="' + (c.type === 'num' ? 'num' : '') + '">' + (c.f ? c.f(r[c.key]) : r[c.key]) + '</td>';
+        return '<td data-label="' + (c.short || c.label) + '" class="' + (c.type === 'num' ? 'num' : 'txt-' + c.key) + '">' + (c.f ? c.f(r[c.key]) : r[c.key]) + '</td>';
       }).join('') + '</tr>';
     }).join('') : '<tr><td colspan="' + COLS.length + '" class="table-empty">No sales match these filters. Try removing a filter or widening a range.</td></tr>';
+    var ms = document.getElementById('m-sort');
+    if (ms && !ms.options.length) HSUI.fillSelect(ms, COLS.map(function (c) { return [c.key, c.label]; }), col.key);
+    if (ms) ms.value = col.key;
+    var md = document.getElementById('m-dir');
+    if (md) { md.setAttribute('aria-label', dir === 1 ? 'Sorted ascending. Switch to descending' : 'Sorted descending. Switch to ascending'); md.innerHTML = (dir === 1 ? ICON.asc + '<span>Low to high</span>' : ICON.desc + '<span>High to low</span>'); }
     document.getElementById('results-table').innerHTML = '<caption class="sr-only">Results by city for the current filters. Click a column header to sort.</caption><thead>' + thead + '</thead><tbody>' + tbody + '</tbody>';
   }
 
@@ -329,6 +334,11 @@
     document.querySelectorAll('[data-cmode]').forEach(function (btn) { btn.addEventListener('click', function () { S.set({ cmode: btn.dataset.cmode, ca: '', cb: '' }); }); });
     document.getElementById('cmp-a').addEventListener('change', function (e) { S.set({ ca: e.target.value }); });
     document.getElementById('cmp-b').addEventListener('change', function (e) { S.set({ cb: e.target.value }); });
+    document.getElementById('m-sort').addEventListener('change', function (e) {
+      var col = COLS.filter(function (c) { return c.key === e.target.value; })[0];
+      S.set({ sort: col.key, dir: col.type === 'text' ? 'asc' : 'desc' });
+    });
+    document.getElementById('m-dir').addEventListener('click', function () { S.set({ dir: S.get('dir') === 'asc' ? 'desc' : 'asc' }); });
     document.getElementById('results-table').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-sort]'); if (!b) return;
       var k = b.dataset.sort, col = COLS.filter(function (c) { return c.key === k; })[0];

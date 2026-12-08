@@ -349,3 +349,41 @@ html { scroll-padding-top: 4.5rem; }
   .section { padding: 2.25rem 0; }
   .answer-text { font-size: 1rem; padding-left: .8rem; }
 }
+
+/* ======================================================================
+   Design round 4: phone view
+   ====================================================================== */
+/* Dark mode map: invert the OpenStreetMap tiles so the basemap is dark too. */
+:root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.85) saturate(.6); }
+.leaflet-tile-pane { filter: saturate(.55); }
+
+.m-sort { display: none; }
+
+@media (max-width: 40rem) {
+  /* Sorting on phones uses a select and a direction button instead of eight wrapped headers. */
+  .m-sort { display: flex; align-items: flex-end; gap: .6rem; margin-bottom: .5rem; }
+  .m-sort .btn { min-height: 2.5rem; white-space: nowrap; }
+  .m-sort .btn .sort-icon { fill: var(--c-accent); }
+  .data-table thead { display: none; }
+
+  /* Compact cards: name on top, campus as a subtitle, then label-over-value cells in three columns. */
+  .data-table tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem .75rem; padding: .9rem 0; }
+  .data-table tbody td { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; padding: 0; font-size: .95rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .data-table tbody td::before { content: attr(data-label); display: block; padding: 0; margin-bottom: .1rem; font-size: .72rem; font-weight: 500; line-height: 1.25; color: var(--text-secondary); }
+  .data-table tbody td.txt-city { grid-column: 1 / -1; font-size: 1.05rem; font-weight: 700; }
+  .data-table tbody td.txt-city::before, .data-table tbody td.txt-campus::before { display: none; }
+  .data-table tbody td.txt-campus { grid-column: 1 / -1; margin-top: -.5rem; font-size: .85rem; font-weight: 500; color: var(--text-secondary); }
+  .data-table tbody td.table-empty { grid-column: 1 / -1; align-items: center; }
+  .data-table tbody td.table-empty::before { display: none; }
+  /* The P1 table has four values per row: two columns read better. */
+  #p1-table tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Tighter top bar and map on phones */
+  .topbar-inner { min-height: 3rem; }
+  .brand { font-size: 1rem; }
+  .theme-toggle { padding: .3rem .7rem; }
+  .map { height: 300px; }
+  .chart-box.tall { height: 500px; }
+  .section > h2 { font-size: 1.3rem; }
+  .q-index a { padding: .55rem .7rem; }
+}

@@ -188,7 +188,7 @@
           },
           scales: {
             x: { offset: true, grid: { display: false }, title: HSCharts.axisTitle('Price scope', t), ticks: { color: t.ink, font: { weight: '600' } } },
-            y: { reverse: true, min: 1, max: n, ticks: { stepSize: 1 }, title: HSCharts.axisTitle('Rank by mean sale price (1 = highest)', t) }
+            y: { reverse: true, min: 1, max: n, ticks: { stepSize: 1 }, title: Object.assign(HSCharts.axisTitle('Rank by mean sale price (1 = highest)', t), { display: !t.narrow }) }
           }
         }
       };
