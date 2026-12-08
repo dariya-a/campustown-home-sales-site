@@ -217,3 +217,12 @@ select, input[type="number"], input[type="text"] {
   .cmp-table th, .cmp-table td { padding: .45rem .3rem; font-size: .85rem; }
   .card { padding: 1rem; }
 }
+
+/* ---------- Insights ---------- */
+.insight { margin-top: 1.75rem; }
+.insight > h3 { font-size: 1.25rem; margin-bottom: 1rem; }
+.insight-body { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+.prose p { margin: 0 0 .9rem; max-width: 40rem; }
+.prose.wide p { max-width: 52rem; }
+.p1-table-card { margin-top: 1.25rem; }
+@media (max-width: 52rem) { .insight-body { grid-template-columns: 1fr; } }
