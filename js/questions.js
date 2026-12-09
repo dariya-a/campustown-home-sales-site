@@ -103,7 +103,14 @@
           layout: { padding: { right: 64 } },
           plugins: {
             title: HSCharts.chartTitle('Mean and median sale price by city, all rows (sorted by gap)', t),
-            legend: { position: 'top', align: 'end' },
+            // The legend is set explicitly: the mean bars are blue, and only the answer's mean bar is orange.
+            legend: { position: 'top', align: 'end', onClick: null, labels: { generateLabels: function () {
+              return [
+                { text: 'Median', fillStyle: t.quiet, strokeStyle: t.quiet, pointStyle: 'circle', fontColor: t.muted, datasetIndex: 0 },
+                { text: 'Mean', fillStyle: t.primary, strokeStyle: t.primary, pointStyle: 'circle', fontColor: t.muted, datasetIndex: 1 },
+                { text: 'Mean, largest gap (the answer)', fillStyle: t.accent, strokeStyle: t.accent, pointStyle: 'circle', fontColor: t.muted, datasetIndex: 1 }
+              ];
+            } } },
             tooltip: { callbacks: {
               label: function (c) { return c.dataset.label + ': ' + fmt.money(c.raw); },
               footer: function (items) { var r = rows[items[0].dataIndex]; return 'Mean is ' + fmt.pct(r.gap) + ' above the median'; }
