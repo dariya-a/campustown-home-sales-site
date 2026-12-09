@@ -412,3 +412,8 @@ html { scroll-padding-top: 4.5rem; }
 .nowrap { white-space: nowrap; }
 .key-item { display: inline-flex; align-items: center; gap: .45rem; }
 .key-item .swatch { margin-right: 0; flex: none; }
+
+/* Design round 10: a shorter price chart on phones */
+@media (max-width: 52rem) {
+  .explore-grid .chart-box { height: 340px; }
+}

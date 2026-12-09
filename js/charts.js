@@ -47,7 +47,7 @@
     if (pl.title) pl.title.font = Object.assign({}, pl.title.font, { size: 13 });
     Object.keys(o.scales || {}).forEach(function (k) {
       var sc = o.scales[k];
-      if (sc.grid && sc.grid.display === false && sc.title && sc.type !== 'linear') sc.title.display = false;
+      if (k === 'y' && sc.grid && sc.grid.display === false && sc.title && sc.type !== 'linear') sc.title.display = false;
       sc.ticks = Object.assign({ font: { size: 11 } }, sc.ticks);
     });
     if (pl.datalabels && pl.datalabels.font && typeof pl.datalabels.font === 'object') pl.datalabels.font.size = 10;

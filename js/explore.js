@@ -141,28 +141,47 @@
   }
 
   /* ---------- price distribution ---------- */
+  /* Bins follow the filtered sales: the axis spans their price range, and the bin width
+     is a round number chosen to give about 25 bars. Prices above the 98th percentile are
+     grouped into one "and above" bar, so a few expensive homes don't squeeze the rest. */
+  var NICE_WIDTHS = [1000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000, 250000, 500000];
+  function niceWidth(span) {
+    var target = span / 25;
+    for (var i = 0; i < NICE_WIDTHS.length; i++) if (NICE_WIDTHS[i] >= target) return NICE_WIDTHS[i];
+    return NICE_WIDTHS[NICE_WIDTHS.length - 1];
+  }
   function renderHistogram(rows) {
-    var width = 50000, cap = 2000000, nb = cap / width + 1;
-    var bins = []; for (var i = 0; i < nb; i++) bins.push(0);
-    rows.forEach(function (r) { bins[Math.min(nb - 1, Math.floor(r.price / width))]++; });
-    var labels = bins.map(function (_, i) { return i === nb - 1 ? fmt.moneyShort(cap) + '+' : fmt.moneyShort(i * width); });
-    var med = HS.median(rows.map(function (r) { return r.price; }));
-    var medBin = med === null ? -1 : Math.min(nb - 1, Math.floor(med / width));
+    var prices = rows.map(function (r) { return r.price; }).sort(function (a, b) { return a - b; });
+    var med = HS.median(prices);
+    var bins = [], start = 0, width = 50000, nb = 0, hasTail = false, cap = 0;
+    if (prices.length) {
+      var lo = prices[0], p98 = prices[Math.floor((prices.length - 1) * 0.98)], hi = prices[prices.length - 1];
+      width = niceWidth(Math.max(p98 - lo, 1));
+      start = Math.floor(lo / width) * width;
+      cap = (Math.floor(p98 / width) + 1) * width;          // first price that goes into the tail bar
+      hasTail = hi >= cap;
+      nb = Math.round((cap - start) / width) + (hasTail ? 1 : 0);
+      for (var i = 0; i < nb; i++) bins.push(0);
+      prices.forEach(function (p) { bins[Math.min(nb - 1, Math.floor((p - start) / width))]++; });
+    }
+    function isTail(k) { return hasTail && k === nb - 1; }
+    var labels = bins.map(function (_, k) { return isTail(k) ? fmt.moneyShort(cap) + '+' : fmt.moneyShort(start + k * width); });
+    var medBin = med === null ? -1 : Math.min(nb - 1, Math.floor((med - start) / width));
     HSUI.emptyOverlay('explore-hist-box', !rows.length, 'No sales match these filters. Try removing a filter or widening a range.');
     HSCharts.render('explore-hist', function (t) {
       return {
         type: 'bar',
         data: { labels: labels, datasets: [{ label: 'Sales', data: rows.length ? bins : [], barPercentage: 1, categoryPercentage: 1,
-          backgroundColor: bins.map(function (_, i) { return i === medBin ? t.accent : t.primary; }), borderColor: t.surface, borderWidth: 1 }] },
+          backgroundColor: bins.map(function (_, k) { return k === medBin ? t.accent : t.primary; }), borderColor: t.surface, borderWidth: 1 }] },
         options: {
           plugins: {
             title: HSCharts.chartTitle('Distribution of sale prices' + (med !== null ? ' (median ' + fmt.money(med) + ', highlighted)' : ''), t), legend: { display: false },
             tooltip: { callbacks: {
-              title: function (i) { var k = i[0].dataIndex; return k === nb - 1 ? fmt.money(cap) + ' and above' : fmt.money(k * width) + ' to ' + fmt.money((k + 1) * width - 1); },
+              title: function (it) { var k = it[0].dataIndex; return isTail(k) ? fmt.money(cap) + ' and above' : fmt.money(start + k * width) + ' to ' + fmt.money(start + (k + 1) * width - 1); },
               label: function (c) { return fmt.int(c.raw) + ' sales'; } } }
           },
           scales: {
-            x: { title: HSCharts.axisTitle('Sale price ($50K bins)', t), grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 12 } },
+            x: { title: HSCharts.axisTitle('Sale price (' + fmt.moneyShort(width) + ' bins)', t), grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 12 } },
             y: { beginAtZero: true, ticks: { precision: 0 }, title: HSCharts.axisTitle('Number of sales', t) }
           }
         }
