@@ -178,7 +178,7 @@
             title: HSCharts.chartTitle('Distribution of sale prices' + (med !== null ? ' (median ' + fmt.money(med) + ', highlighted)' : ''), t), legend: { display: false },
             tooltip: { callbacks: {
               title: function (it) { var k = it[0].dataIndex; return isTail(k) ? fmt.money(cap) + ' and above' : fmt.money(start + k * width) + ' to ' + fmt.money(start + (k + 1) * width - 1); },
-              label: function (c) { return fmt.int(c.raw) + ' sales'; } } }
+              label: function (c) { return fmt.sales(c.raw); } } }
           },
           scales: {
             x: { title: HSCharts.axisTitle('Sale price (' + fmt.moneyShort(width) + ' bins)', t), grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 12 } },

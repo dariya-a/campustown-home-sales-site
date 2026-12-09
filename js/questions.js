@@ -50,7 +50,7 @@
             legend: { display: false },
             tooltip: { callbacks: {
               label: function (c) { return 'Median: ' + fmt.money(c.raw); },
-              afterLabel: function (c) { return fmt.int(rows[c.dataIndex].n) + ' sales'; }
+              afterLabel: function (c) { return fmt.sales(rows[c.dataIndex].n); }
             } },
             datalabels: barLabels(t, function (v) { return fmt.moneyShort(v); })
           },
@@ -188,7 +188,7 @@
           },
           scales: {
             x: { offset: true, grid: { display: false }, title: HSCharts.axisTitle('Price scope', t), ticks: { color: t.ink, font: { weight: '600' } } },
-            y: { reverse: true, min: 1, max: n, ticks: { stepSize: 1 }, title: Object.assign(HSCharts.axisTitle('Rank by mean sale price (1 = highest)', t), { display: !t.narrow }) }
+            y: { reverse: true, min: 0.5, max: n + 0.5, afterBuildTicks: function (ax) { ax.ticks = []; for (var k = 1; k <= n; k++) ax.ticks.push({ value: k }); }, ticks: { stepSize: 1 }, title: Object.assign(HSCharts.axisTitle('Rank by mean sale price (1 = highest)', t), { display: !t.narrow }) }
           }
         }
       };
@@ -345,7 +345,7 @@
             tooltip: { callbacks: {
               title: function (items) { return rows[items[0].dataIndex].campus; },
               label: function (c) { return 'Tax burden: ' + p2(c.raw); },
-              afterLabel: function (c) { var r = rows[c.dataIndex]; return 'Tax: ' + fmt.money(r.tax) + '\nSale prices: ' + fmt.money(r.price) + '\n' + fmt.int(r.n) + ' sales'; }
+              afterLabel: function (c) { var r = rows[c.dataIndex]; return 'Tax: ' + fmt.money(r.tax) + '\nSale prices: ' + fmt.money(r.price) + '\n' + fmt.sales(r.n); }
             } },
             datalabels: barLabels(t, function (v) { return p2(v); })
           },

@@ -36,7 +36,7 @@ All numbers are computed in the browser from `data/college_town_home_sales.csv`.
 
 - **Coding agent:** Claude, model Claude Opus 5.5, in the Claude app with a cloud coding session. See `AGENT_LOG.md`.
 - **Site:** plain HTML, CSS and JavaScript, with no build step. GitHub Pages publishes the repository as it is.
-- **Libraries (loaded from jsDelivr):** [PapaParse](https://www.papaparse.com/) to read the CSV, [Chart.js](https://www.chartjs.org/) with [chartjs-plugin-datalabels](https://chartjs-plugin-datalabels.netlify.app/) for charts, and [Leaflet](https://leafletjs.com/) with CARTO basemap tiles for the map.
+- **Libraries (loaded from jsDelivr):** [PapaParse](https://www.papaparse.com/) to read the CSV, [Chart.js](https://www.chartjs.org/) with [chartjs-plugin-datalabels](https://chartjs-plugin-datalabels.netlify.app/) for charts, and [Leaflet](https://leafletjs.com/) with OpenStreetMap tiles for the map (inverted with a CSS filter in dark mode).
 - **Fonts:** Fraunces (headings) and Inter (text), from Google Fonts.
 - **Checking:** pandas (`scripts/answer_key.py`).
 

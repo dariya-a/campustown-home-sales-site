@@ -26,8 +26,8 @@
     setAnswer('q7-answer',
       'For homes with exactly ' + strong(beds + (beds === 1 ? ' bedroom' : ' bedrooms')) + ', ' + hl(fmt.list(lowN)) +
       (low.length > 1 ? ' tie for' : ' has') + ' the lowest median sale price, ' + strong(fmt.money(low[0].med)) +
-      ' (' + fmt.list(low.map(function (r) { return fmt.int(r.n) + ' sales'; })) + '). ' +
-      fmt.int(rows.length) + ' of 18 cities have sales at this size, ' + fmt.int(total) + ' sales in all.' +
+      ' (' + fmt.list(low.map(function (r) { return fmt.sales(r.n); })) + '). ' +
+      fmt.int(rows.length) + ' of 18 cities ' + (rows.length === 1 ? 'has' : 'have') + ' sales at this size, ' + fmt.sales(total) + ' in all.' +
       (single.length ? ' <span class="note">Cities with fewer than 5 sales (' + fmt.list(single.map(function (r) { return r.city; })) + ') can swing on a single sale.</span>' : ''));
 
     document.getElementById('q7-box').style.height = HSCharts.hHeight(rows.length);
@@ -41,9 +41,9 @@
           indexAxis: 'y', layout: { padding: { right: t.narrow ? 76 : 110 } },
           plugins: {
             title: HSCharts.chartTitle('Median sale price by city, ' + beds + '-bedroom homes', t), legend: { display: false },
-            tooltip: { callbacks: { label: function (c) { return 'Median: ' + fmt.money(c.raw); }, afterLabel: function (c) { return fmt.int(rows[c.dataIndex].n) + ' sales'; } } },
+            tooltip: { callbacks: { label: function (c) { return 'Median: ' + fmt.money(c.raw); }, afterLabel: function (c) { return fmt.sales(rows[c.dataIndex].n); } } },
             datalabels: { display: true, anchor: 'end', align: 'end', offset: 4, clamp: true, color: t.ink, font: { size: 11, weight: '600' },
-              formatter: function (v, c) { return fmt.moneyShort(v) + (t.narrow ? ' (' : '  ·  ') + fmt.int(rows[c.dataIndex].n) + (t.narrow ? ')' : ' sales'); } }
+              formatter: function (v, c) { return fmt.moneyShort(v) + (t.narrow ? ' (' : '  ·  ') + fmt.int(rows[c.dataIndex].n) + (t.narrow ? ')' : (rows[c.dataIndex].n === 1 ? ' sale' : ' sales')); } }
           },
           scales: {
             x: { beginAtZero: true, title: HSCharts.axisTitle('Median sale price (USD)', t), ticks: { callback: function (v) { return fmt.moneyShort(v); } } },
@@ -76,7 +76,7 @@
 
     setAnswer('q8-answer',
       'For sales from ' + strong(range) + ', ' + hl(fmt.list(fastN)) + (fast.length > 1 ? ' tie for' : ' has') +
-      ' the shortest median days on market: ' + strong(fmt.days(fast[0].med)) + ' (' + fmt.list(fast.map(function (r) { return fmt.int(r.n) + ' sales'; })) + '). ' +
+      ' the shortest median days on market: ' + strong(fmt.days(fast[0].med)) + ' (' + fmt.list(fast.map(function (r) { return fmt.sales(r.n); })) + '). ' +
       'The chart uses ' + fmt.int(total) + ' sales that have both a list date and a contract date.' +
       (small.length ? ' <span class="note">Cities with fewer than 5 sales: ' + fmt.list(small.map(function (r) { return r.city; })) + '.</span>' : ''));
 
@@ -93,7 +93,7 @@
             title: HSCharts.chartTitle('Median days on market by city, ' + range, t), legend: { display: false },
             tooltip: { callbacks: { label: function (c) { return 'Median: ' + fmt.days(c.raw); }, afterLabel: function (c) { return fmt.int(rows[c.dataIndex].n) + ' sales used'; } } },
             datalabels: { display: true, anchor: 'end', align: 'end', offset: 4, clamp: true, color: t.ink, font: { size: 11, weight: '600' },
-              formatter: function (v, c) { return fmt.one(v) + ' d' + (t.narrow ? ' (' : '  ·  ') + fmt.int(rows[c.dataIndex].n) + (t.narrow ? ')' : ' sales'); } }
+              formatter: function (v, c) { return fmt.one(v) + ' d' + (t.narrow ? ' (' : '  ·  ') + fmt.int(rows[c.dataIndex].n) + (t.narrow ? ')' : (rows[c.dataIndex].n === 1 ? ' sale' : ' sales')); } }
           },
           scales: {
             x: { beginAtZero: true, title: HSCharts.axisTitle('Median days on market', t) },
@@ -119,9 +119,9 @@
     var active = counts.filter(function (c) { return c > 0; }).length;
 
     setAnswer('q9-answer',
-      strong(city) + ' recorded ' + strong(fmt.int(total) + ' sales') + ' in ' + strong(year) + '. The busiest month ' +
-      (peak.length > 1 ? 'was a tie between ' : 'was ') + hl(fmt.list(peak.map(function (i) { return MONTHS_LONG[i]; }))) + ' with ' + strong(fmt.int(max) + ' sales') +
-      (peak.length > 1 ? ' each' : '') + '.' + (active < 12 ? ' <span class="note">Sales were recorded in ' + active + ' of 12 months; the data was collected in March 2026, so 2026 covers only the first months of the year.</span>' : ''));
+      strong(city) + ' recorded ' + strong(fmt.sales(total)) + ' in ' + strong(year) + '. The busiest month ' +
+      (peak.length > 1 ? 'was a tie between ' : 'was ') + hl(fmt.list(peak.map(function (i) { return MONTHS_LONG[i]; }))) + ' with ' + strong(fmt.sales(max)) +
+      (peak.length > 1 ? ' each' : '') + '.' + (active < 12 ? ' <span class="note">Sales were recorded in ' + active + ' of 12 months.' + (year === 2026 ? ' The data was collected in March 2026, so 2026 covers only the first months of the year.' : '') + '</span>' : ''));
 
     HSCharts.render('q9-chart', function (t) {
       return {
@@ -135,7 +135,7 @@
           layout: { padding: { right: 16 } },
           plugins: {
             title: HSCharts.chartTitle('Sales per month, ' + city + ', ' + year, t), legend: { display: false },
-            tooltip: { callbacks: { title: function (i) { return MONTHS_LONG[i[0].dataIndex] + ' ' + year; }, label: function (c) { return fmt.int(c.raw) + ' sales'; } } },
+            tooltip: { callbacks: { title: function (i) { return MONTHS_LONG[i[0].dataIndex] + ' ' + year; }, label: function (c) { return fmt.sales(c.raw); } } },
             datalabels: { display: true, align: 'top', offset: 6, color: function (c) { return counts[c.dataIndex] === max ? t.accent : t.muted; },
               font: function (c) { return { size: 11, weight: counts[c.dataIndex] === max ? '700' : '500' }; }, formatter: function (v) { return fmt.int(v); } }
           },
@@ -180,7 +180,7 @@
     if (!rows.length) { setAnswer('q10-answer', 'No sales meet these conditions (' + cond + '). Try a higher budget or fewer bedrooms.'); HSCharts.render('q10-chart', emptyChart); return; }
 
     setAnswer('q10-answer',
-      hl(fmt.int(rows.length) + ' sales') + ' meet the conditions (' + strong(campus) + ', sale price up to ' + strong(fmt.money(budget)) +
+      hl(fmt.sales(rows.length)) + (rows.length === 1 ? ' meets' : ' meet') + ' the conditions (' + strong(campus) + ', sale price up to ' + strong(fmt.money(budget)) +
       ', at least ' + strong(minBeds + (minBeds === 1 ? ' bedroom' : ' bedrooms')) + '). Their median distance to campus is ' + hl(fmt.one(med) + ' miles') + '.');
 
     /* Bins fit the matching sales: about 15 bars over their actual range, with a round width
@@ -206,7 +206,7 @@
             medianLine: { value: med, color: t.accent, font: t.font },
             tooltip: { callbacks: {
               title: function (it) { var b = bins[it[0].dataIndex]; return fmt.one(b.lo) + ' to ' + fmt.one(b.hi) + ' miles'; },
-              label: function (c) { return fmt.int(c.raw.y) + ' sales'; } } },
+              label: function (c) { return fmt.sales(c.raw.y); } } },
             datalabels: { display: function (c) { return showCounts && bins[c.dataIndex].y > 0; }, anchor: 'end', align: 'end', offset: 2,
               color: t.ink, font: { size: 11, weight: '600' }, formatter: function (v) { return fmt.int(v.y); } }
           },
