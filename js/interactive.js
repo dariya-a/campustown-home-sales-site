@@ -183,9 +183,16 @@
       hl(fmt.int(rows.length) + ' sales') + ' meet the conditions (' + strong(campus) + ', sale price up to ' + strong(fmt.money(budget)) +
       ', at least ' + strong(minBeds + (minBeds === 1 ? ' bedroom' : ' bedrooms')) + '). Their median distance to campus is ' + hl(fmt.one(med) + ' miles') + '.');
 
-    var width = 0.5, maxMi = Math.max.apply(null, miles), nb = Math.floor(maxMi / width) + 1, bins = [];
-    for (var i = 0; i < nb; i++) bins.push({ x: i * width + width / 2, y: 0, lo: i * width, hi: (i + 1) * width });
-    miles.forEach(function (m) { bins[Math.min(nb - 1, Math.floor(m / width))].y++; });
+    /* Bins fit the matching sales: about 15 bars over their actual range, with a round width
+       (0.1, 0.25, 0.5 or 1 mile). Few sales get each bar labelled with its count. */
+    var minMi = Math.min.apply(null, miles), maxMi = Math.max.apply(null, miles);
+    var span = Math.max(maxMi - minMi, 0.1), width = [0.1, 0.25, 0.5, 1, 2].filter(function (w) { return span / w <= 18; })[0] || 2;
+    var start = Math.floor(minMi / width) * width, nb = Math.max(1, Math.floor((maxMi - start) / width + 1e-9) + 1), bins = [];
+    for (var i = 0; i < nb; i++) bins.push({ x: start + i * width + width / 2, y: 0, lo: start + i * width, hi: start + (i + 1) * width });
+    miles.forEach(function (m) { bins[Math.min(nb - 1, Math.floor((m - start) / width + 1e-9))].y++; });
+    var showCounts = nb <= 24;
+    var widthLabel = width === 1 ? '1-mile' : width + '-mile';
+    var tickStep = nb * width > 6 ? 1 : nb * width > 2 ? 0.5 : width;
 
     HSCharts.render('q10-chart', function (t) {
       return {
@@ -198,13 +205,16 @@
             title: Object.assign(HSCharts.chartTitle('Distance to campus, ' + cond, t), { padding: { bottom: 30 } }), legend: { display: false },
             medianLine: { value: med, color: t.accent, font: t.font },
             tooltip: { callbacks: {
-              title: function (i) { var b = bins[i[0].dataIndex]; return fmt.one(b.lo) + ' to ' + fmt.one(b.hi) + ' miles'; },
-              label: function (c) { return fmt.int(c.raw.y) + ' sales'; } } }
+              title: function (it) { var b = bins[it[0].dataIndex]; return fmt.one(b.lo) + ' to ' + fmt.one(b.hi) + ' miles'; },
+              label: function (c) { return fmt.int(c.raw.y) + ' sales'; } } },
+            datalabels: { display: function (c) { return showCounts && bins[c.dataIndex].y > 0; }, anchor: 'end', align: 'end', offset: 2,
+              color: t.ink, font: { size: 11, weight: '600' }, formatter: function (v) { return fmt.int(v.y); } }
           },
           scales: {
-            x: { type: 'linear', min: 0, max: nb * width, offset: false, ticks: { stepSize: 1, callback: function (v) { return v + ' mi'; } },
-                 title: HSCharts.axisTitle('Straight-line distance to campus (miles, 0.5-mile bins)', t), grid: { display: false } },
-            y: { beginAtZero: true, ticks: { precision: 0 }, title: HSCharts.axisTitle('Number of sales', t) }
+            x: { type: 'linear', min: start, max: start + nb * width, offset: false,
+                 ticks: { stepSize: tickStep, callback: function (v) { return (Math.round(v * 100) / 100) + ' mi'; } },
+                 title: HSCharts.axisTitle('Straight-line distance to campus (miles, ' + widthLabel + ' bins)', t), grid: { display: false } },
+            y: { beginAtZero: true, grace: '15%', ticks: { precision: 0 }, title: HSCharts.axisTitle('Number of sales', t) }
           }
         }
       };
