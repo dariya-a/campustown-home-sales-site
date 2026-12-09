@@ -127,12 +127,12 @@
       return {
         type: 'line',
         data: { labels: MONTHS, datasets: [{
-          label: 'Sales', data: counts, borderColor: t.primary, backgroundColor: t.primary + '22', fill: true, tension: 0.25, borderWidth: 2.5,
+          label: 'Sales', data: counts, borderColor: t.primary, backgroundColor: t.primary + '22', fill: true, tension: 0.25, cubicInterpolationMode: 'monotone', borderWidth: 2.5,
           pointRadius: counts.map(function (c) { return c === max ? 7 : 4; }),
           pointBackgroundColor: counts.map(function (c) { return c === max ? t.accent : t.primary; }),
           pointBorderColor: counts.map(function (c) { return c === max ? t.accent : t.primary; }) }] },
         options: {
-          layout: { padding: { top: 24, right: 16 } },
+          layout: { padding: { right: 16 } },
           plugins: {
             title: HSCharts.chartTitle('Sales per month, ' + city + ', ' + year, t), legend: { display: false },
             tooltip: { callbacks: { title: function (i) { return MONTHS_LONG[i[0].dataIndex] + ' ' + year; }, label: function (c) { return fmt.int(c.raw) + ' sales'; } } },
@@ -140,7 +140,8 @@
               font: function (c) { return { size: 11, weight: counts[c.dataIndex] === max ? '700' : '500' }; }, formatter: function (v) { return fmt.int(v); } }
           },
           scales: {
-            y: { beginAtZero: true, title: HSCharts.axisTitle('Number of sales', t), ticks: { precision: 0 } },
+            // Headroom above the highest month, so its value label never runs into the title.
+            y: { beginAtZero: true, grace: '18%', title: HSCharts.axisTitle('Number of sales', t), ticks: { precision: 0 } },
             x: { title: HSCharts.axisTitle('Month of sale date', t), grid: { display: false } }
           }
         }

@@ -338,7 +338,7 @@
         },
         options: {
           indexAxis: t.narrow ? 'y' : 'x',
-          layout: { padding: t.narrow ? { right: 52 } : { top: 28 } },
+          layout: { padding: t.narrow ? { right: 52 } : {} },
           plugins: {
             title: HSCharts.chartTitle('Total annual property tax as % of total sale price', t),
             legend: { display: false },
@@ -350,7 +350,7 @@
             datalabels: barLabels(t, function (v) { return p2(v); })
           },
           scales: (function () {
-            var value = { beginAtZero: true, title: HSCharts.axisTitle('Tax as % of sale price', t), ticks: { callback: function (v) { return v.toFixed(1) + '%'; } } };
+            var value = { beginAtZero: true, grace: '12%', title: HSCharts.axisTitle('Tax as % of sale price', t), ticks: { callback: function (v) { return v.toFixed(1) + '%'; } } };
             var cat = { title: HSCharts.axisTitle('Campus area', t), grid: { display: false }, ticks: { color: t.ink, autoSkip: false, maxRotation: 45, minRotation: 0 } };
             return t.narrow ? { x: value, y: cat } : { y: value, x: cat };
           })()
