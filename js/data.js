@@ -142,7 +142,8 @@
       if (items.length === 2) return items[0] + ' and ' + items[1];
       return items.slice(0, -1).join(', ') + ', and ' + items[items.length - 1];
     },
-    campus: function (c) { return CAMPUS_SHORT[c] || c; }
+    campus: function (c) { return CAMPUS_SHORT[c] || c; },
+    sales: function (n) { return n === null ? '—' : intFmt.format(n) + (n === 1 ? ' sale' : ' sales'); }
   };
 
   global.HS = {
