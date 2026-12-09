@@ -159,9 +159,11 @@
       ctx.beginPath(); ctx.moveTo(x, area.top); ctx.lineTo(x, area.bottom); ctx.stroke();
       ctx.setLineDash([]); ctx.fillStyle = opts.color; ctx.font = '700 12px ' + opts.font;
       var label = 'Median ' + fmt.one(opts.value) + ' mi';
+      // The label sits in the padding above the plot, so it never covers a bar.
       var w = ctx.measureText(label).width;
-      ctx.textAlign = x + w + 8 > area.right ? 'right' : 'left';
-      ctx.fillText(label, x + (ctx.textAlign === 'right' ? -6 : 6), area.top + 12);
+      ctx.textAlign = x + w / 2 > area.right ? 'right' : x - w / 2 < area.left ? 'left' : 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(label, x, area.top - 6);
       ctx.restore();
     }
   };
@@ -191,9 +193,8 @@
         plugins: [medianLine],
         options: {
           parsing: { xAxisKey: 'x', yAxisKey: 'y' },
-          layout: { padding: { top: 8 } },
           plugins: {
-            title: HSCharts.chartTitle('Distance to campus, ' + cond, t), legend: { display: false },
+            title: Object.assign(HSCharts.chartTitle('Distance to campus, ' + cond, t), { padding: { bottom: 30 } }), legend: { display: false },
             medianLine: { value: med, color: t.accent, font: t.font },
             tooltip: { callbacks: {
               title: function (i) { var b = bins[i[0].dataIndex]; return fmt.one(b.lo) + ' to ' + fmt.one(b.hi) + ' miles'; },

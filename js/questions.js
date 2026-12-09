@@ -141,7 +141,7 @@
     var parts = changed.map(function (c) {
       var d = rankAll[c] - rankValid[c];
       return hl(c) + ' ' + (d > 0 ? 'rises ' : 'falls ') + strong(Math.abs(d) + (Math.abs(d) === 1 ? ' position' : ' positions')) +
-        ' (rank ' + rankAll[c] + ' → ' + rankValid[c] + ')';
+        ' <span class="nowrap">(rank ' + rankAll[c] + ' → ' + rankValid[c] + ')</span>';
     });
     setAnswer('q3-answer',
       (changed.length ? fmt.int(changed.length) + ' cities change rank when the price rule is applied: ' + fmt.list(parts) + '. ' +
@@ -211,7 +211,7 @@
       hl(fmt.list(topNames)) + ' had the largest increase: the median rose ' + strong(fmt.signedPct(top[0].pct)) + ', from ' +
       fmt.money(top[0].m24) + ' in 2024 to ' + fmt.money(top[0].m25) + ' in 2025. ' +
       (down.length ? fmt.int(down.length) + (down.length === 1 ? ' campus area' : ' campus areas') + ' had a decrease: ' +
-        fmt.list(down.map(function (r) { return strong(r.campus) + ' (' + fmt.signedPct(r.pct) + ', ' + fmt.money(r.m24) + ' → ' + fmt.money(r.m25) + ')'; })) + '.'
+        fmt.list(down.map(function (r) { return strong(r.campus) + ' <span class="nowrap">(' + fmt.signedPct(r.pct) + ',</span> <span class="nowrap">' + fmt.money(r.m24) + ' → ' + fmt.money(r.m25) + ')</span>'; })) + '.'
         : 'No campus area had a decrease.'));
 
     document.getElementById('q4-box').style.height = HSCharts.hHeight(rows.length);
