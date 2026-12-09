@@ -405,3 +405,10 @@ html { scroll-padding-top: 4.5rem; }
   .data-table tr.is-selected td { background: none; }
   .data-table tbody tr.is-selected { background: color-mix(in srgb, var(--c-accent) 8%, transparent); border-radius: 8px; padding-left: .6rem; padding-right: .6rem; }
 }
+
+/* ======================================================================
+   Design round 8: small fixes
+   ====================================================================== */
+.nowrap { white-space: nowrap; }
+.key-item { display: inline-flex; align-items: center; gap: .45rem; }
+.key-item .swatch { margin-right: 0; flex: none; }
